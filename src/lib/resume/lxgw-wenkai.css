@@ -1,0 +1,19 @@
+/*
+ * @fontsource/lxgw-wenkai CSS references .woff2 files the package does not ship.
+ * Point only at the published .woff files.
+ */
+@font-face {
+  font-family: "LXGW WenKai";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../../../node_modules/@fontsource/lxgw-wenkai/files/lxgw-wenkai-latin-500-normal.woff") format("woff");
+}
+
+@font-face {
+  font-family: "LXGW WenKai";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../../../node_modules/@fontsource/lxgw-wenkai/files/lxgw-wenkai-latin-700-normal.woff") format("woff");
+}
