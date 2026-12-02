@@ -114,6 +114,16 @@ Electron only. Updates AI variables in `~/.resume-pro/.env`.
 
 Implementation: `src/app/api/settings/ai/route.ts` → `updateElectronAiConfig`.
 
+## MCP
+
+### `GET` / `POST` / `DELETE /api/mcp`
+
+Streamable HTTP MCP server for resume tools: `list_resumes`, `get_resume`, and `save_resume`. `save_resume` uses the same full-resume validation as `PATCH /api/resumes/[id]`.
+
+When `MCP_TOKEN` is unset, only loopback clients are accepted. When it is set, every request needs `Authorization: Bearer <MCP_TOKEN>`. A failed check is **401** and does not open a session.
+
+Next.js devtools use the built-in `/_next/mcp` endpoint through root `.mcp.json`. That config does not register this resume server.
+
 ## Missing AI configuration
 
 When `AI_API_KEY` is unset, `/api/ai` returns a short NDJSON stream with a localized not-configured message (not 5xx). `/api/job-match` returns **200** with a localized `message`. The UI prompts the user to configure AI.
