@@ -118,7 +118,7 @@ Implementation: `src/app/api/settings/ai/route.ts` → `updateElectronAiConfig`.
 
 ### `GET` / `POST` / `DELETE /api/mcp`
 
-Streamable HTTP MCP server for resume tools: `list_resumes`, `get_resume`, and `save_resume`. `save_resume` uses the same full-resume validation as `PATCH /api/resumes/[id]`.
+Streamable HTTP MCP server for resume tools: `list_resumes`, `get_resume`, `save_resume`, `list_resume_templates`, and `export_resume_pdf`. `save_resume` uses the same full-resume validation as `PATCH /api/resumes/[id]`. `export_resume_pdf` requires `templateId` from `list_resume_templates` and prints that style with headless Chrome (`CHROME_PATH` optional).
 
 When `MCP_TOKEN` is unset, only loopback clients are accepted. When it is set, every request needs `Authorization: Bearer <MCP_TOKEN>`. A failed check is **401** and does not open a session.
 

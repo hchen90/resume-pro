@@ -24,8 +24,12 @@ Expose two separate MCP surfaces:
 | `list_resumes` | none | id, title, updated time |
 | `get_resume` | resume id | title, template, all nodes |
 | `save_resume` | full resume payload | saved resume after the existing save validation |
+| `list_resume_templates` | none | id, name, description, paper for each built-in template |
+| `export_resume_pdf` | resume id, `templateId`, optional `fontPreset` | filename, file path, and base64 PDF rendered in that template |
 
 `save_resume` sends the full node array through the current save path. Job-match scoring is not an MCP tool.
+
+`export_resume_pdf` rejects an unknown `templateId` and does not fall back to another style. It prints the existing download page with headless Chrome. `CHROME_PATH` overrides Chrome discovery.
 
 ## Authentication
 

@@ -4,6 +4,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { getResume, listResumes, saveResume } from "@/lib/db/resume-repository";
 
 import { authorizeMcpRequest } from "./auth";
+import { renderResumePdf } from "./pdf";
 import { createResumeMcpServer } from "./tools";
 
 type Session = {
@@ -13,7 +14,19 @@ type Session = {
 
 const sessions = new Map<string, Session>();
 
-const resumeDeps = { listResumes, getResume, saveResume };
+function resumeDeps(request: Request) {
+  const origin = new URL(request.url).origin;
+  return {
+    listResumes,
+    getResume,
+    saveResume,
+    exportPdf: (input: {
+      id: string;
+      templateId: string;
+      fontPreset: string;
+    }) => renderResumePdf({ ...input, origin }),
+  };
+}
 
 export async function handleMcpRequest(request: Request): Promise<Response> {
   const denied = authorizeMcpRequest(request);
@@ -49,7 +62,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       sessions.delete(transport.sessionId);
     }
   };
-  server = createResumeMcpServer(resumeDeps);
+  server = createResumeMcpServer(resumeDeps(request));
   await server.connect(transport);
   return transport.handleRequest(request);
 }

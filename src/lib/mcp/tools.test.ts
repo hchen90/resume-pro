@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { Resume, ResumeWithNodes } from "@/lib/resume/types";
 
 import {
+  exportResumePdfTool,
   getResumeTool,
+  listResumeTemplatesTool,
   listResumesTool,
   saveResumeTool,
   type ResumeMcpDeps,
@@ -36,6 +38,11 @@ function deps(overrides: Partial<ResumeMcpDeps> = {}): ResumeMcpDeps {
     listResumes: async () => [resume],
     getResume: async () => resume,
     saveResume: async () => resume,
+    exportPdf: async () => ({
+      filename: "resume-1-classic.pdf",
+      path: "/tmp/resume-1-classic.pdf",
+      bytes: new Uint8Array([1, 2, 3]),
+    }),
     ...overrides,
   };
 }
@@ -99,6 +106,72 @@ describe("resume mcp tools", () => {
     });
     expect(result.isError).toBeUndefined();
     expect(JSON.parse(message(result)).id).toBe("resume-1");
+  });
+
+  it("lists built-in template styles", () => {
+    const styles = JSON.parse(message(listResumeTemplatesTool())) as Array<{
+      id: string;
+    }>;
+    expect(styles.map((style) => style.id)).toEqual([
+      "classic",
+      "modern",
+      "compact",
+      "elegant",
+      "timeline",
+      "creative",
+      "academic",
+    ]);
+  });
+
+  it("exports the selected template and does not substitute another style", async () => {
+    let requested = "";
+    const result = await exportResumePdfTool(
+      deps({
+        exportPdf: async (input) => {
+          requested = input.templateId;
+          return {
+            filename: "resume-1-elegant.pdf",
+            path: "/tmp/resume-1-elegant.pdf",
+            bytes: Uint8Array.from([37, 80, 68, 70]),
+          };
+        },
+      }),
+      { id: "resume-1", templateId: "elegant" },
+    );
+    expect(requested).toBe("elegant");
+    const body = JSON.parse(message(result)) as { templateId: string; pdfBase64: string };
+    expect(body.templateId).toBe("elegant");
+    expect(body.pdfBase64).toBe(Buffer.from("%PDF").toString("base64"));
+  });
+
+  it("rejects an unknown template before export", async () => {
+    let exported = false;
+    const result = await exportResumePdfTool(
+      deps({
+        exportPdf: async () => {
+          exported = true;
+          return {
+            filename: "x.pdf",
+            path: "/tmp/x.pdf",
+            bytes: new Uint8Array(),
+          };
+        },
+      }),
+      { id: "resume-1", templateId: "neon" },
+    );
+    expect(exported).toBe(false);
+    expect(result.isError).toBe(true);
+    expect(message(result)).toContain("Unknown template: neon");
+    expect(message(result)).toContain("classic");
+  });
+
+  it("reports a missing resume on export", async () => {
+    const result = await exportResumePdfTool(
+      deps({ getResume: async () => null }),
+      { id: "missing", templateId: "classic" },
+    );
+    expect(result.isError).toBe(true);
+    expect(message(result)).toContain("Resume not found: missing");
   });
 
   it("includes the current update time on a version conflict", async () => {
