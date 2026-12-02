@@ -33,6 +33,14 @@ const resume: ResumeWithNodes = {
   ],
 };
 
+function editableNode(node: ResumeWithNodes["nodes"][number]) {
+  const { resumeId, createdAt, updatedAt, ...editable } = node;
+  void resumeId;
+  void createdAt;
+  void updatedAt;
+  return editable;
+}
+
 function deps(overrides: Partial<ResumeMcpDeps> = {}): ResumeMcpDeps {
   return {
     listResumes: async () => [resume],
@@ -102,7 +110,7 @@ describe("resume mcp tools", () => {
       title: resume.title,
       templateId: resume.templateId,
       fontPreset: resume.fontPreset,
-      nodes: resume.nodes.map(({ resumeId: _resumeId, createdAt: _createdAt, updatedAt: _updatedAt, ...node }) => node),
+      nodes: resume.nodes.map(editableNode),
     });
     expect(result.isError).toBeUndefined();
     expect(JSON.parse(message(result)).id).toBe("resume-1");
@@ -189,7 +197,7 @@ describe("resume mcp tools", () => {
         templateId: resume.templateId,
         fontPreset: resume.fontPreset,
         expectedUpdatedAt: "2026-01-01T00:00:00.000Z",
-        nodes: resume.nodes.map(({ resumeId: _resumeId, createdAt: _createdAt, updatedAt: _updatedAt, ...node }) => node),
+        nodes: resume.nodes.map(editableNode),
       },
     );
     expect(result.isError).toBe(true);

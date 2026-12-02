@@ -47,7 +47,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
-  let server!: McpServer;
+  const server = createResumeMcpServer(resumeDeps(request));
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: () => crypto.randomUUID(),
     onsessioninitialized: (id) => {
@@ -62,7 +62,6 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       sessions.delete(transport.sessionId);
     }
   };
-  server = createResumeMcpServer(resumeDeps(request));
   await server.connect(transport);
   return transport.handleRequest(request);
 }
